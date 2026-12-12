@@ -1,11 +1,14 @@
 /* KAIRO · Service worker: caché offline de los archivos del juego.
    Rutas relativas para funcionar bajo la subruta de GitHub Pages. */
-const CACHE = "kairo-v1";
+const CACHE = "kairo-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./icon.svg"
+  "./icon.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./icon-maskable-512.png"
 ];
 
 self.addEventListener("install", (event) => {

@@ -1,1 +1,18 @@
-{"background_color":"#12082e","description":"Plataformero pixel art anime original: recupera las 7 Esferas del Cielo y despierta tu aura dorada.","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"./icon.svg","type":"image/svg+xml"}],"lang":"es","name":"KAIRO: Esferas del Cielo","orientation":"landscape","scope":"./","short_name":"KAIRO","start_url":"./index.html","theme_color":"#12082e"}
+{
+  "name": "KAIRO: Esferas del Cielo",
+  "short_name": "KAIRO",
+  "description": "Plataformero pixel art anime original: recupera las 7 Esferas del Cielo y despierta tu aura dorada.",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#12082e",
+  "theme_color": "#12082e",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
