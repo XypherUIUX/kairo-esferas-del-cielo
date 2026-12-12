@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12082e">
+<meta name="description" content="KAIRO: Esferas del Cielo — plataformero pixel art anime original.">
+<title>KAIRO: Esferas del Cielo</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+  /* ===== KAIRO · UI anime/pixel original ===== */
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#0a0518;font-family:"Courier New",ui-monospace,monospace;color:#fff}
+  body{background:radial-gradient(120% 90% at 50% 0%,#2a1060 0%,#160a38 45%,#070313 100%)}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9;max-height:100dvh;
+    box-shadow:0 0 0 4px #000,0 0 42px rgba(255,122,0,.35),0 24px 70px rgba(0,0,0,.7);background:#79c7ff;overflow:hidden}
+  canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2%;
+    text-align:center;padding:4%;background:linear-gradient(180deg,rgba(10,4,36,.18),rgba(10,4,36,.55) 72%,rgba(5,2,20,.88));z-index:5}
+  .hidden{display:none!important}
+  .kicker{letter-spacing:.55em;font-size:clamp(9px,1.6vw,15px);color:#ffe66d;text-shadow:2px 2px 0 #7a2b00;font-weight:700}
+  h1.logo{font-size:clamp(44px,11vw,118px);line-height:.88;font-weight:900;font-style:italic;letter-spacing:.02em;
+    background:linear-gradient(180deg,#fff7ae 8%,#ffd23e 34%,#ff7a00 62%,#e63b00 88%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(4px 4px 0 #160a38) drop-shadow(0 0 18px rgba(255,150,0,.55));transform:skewX(-6deg)}
+  .subtitle{font-size:clamp(15px,3.4vw,34px);font-weight:900;letter-spacing:.34em;color:#bfe9ff;text-shadow:3px 3px 0 #123a7a,0 0 16px rgba(80,180,255,.8)}
+  .story{max-width:760px;font-size:clamp(11px,1.9vw,17px);line-height:1.55;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.75)}
+  .story b{color:#ffe66d}
+  .btnrow{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  button{font-family:inherit;cursor:pointer;border:0;color:#fff}
+  .bigbtn{padding:14px 34px;font-size:clamp(16px,2.6vw,25px);font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+    background:linear-gradient(180deg,#ffb03a,#ff6a00 55%,#d63c00);box-shadow:0 6px 0 #7a1e00,0 10px 22px rgba(0,0,0,.5),inset 0 2px 0 #ffe9a8;
+    clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);transition:transform .08s,filter .15s}
+  .bigbtn:hover{filter:brightness(1.12)} .bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #7a1e00}
+  .ghostbtn{padding:12px 24px;font-size:clamp(13px,2vw,19px);font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+    background:rgba(20,40,110,.82);box-shadow:inset 0 0 0 3px #57b8ff,0 6px 0 #081c4d;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+  .controls-card{display:grid;grid-template-columns:repeat(2,minmax(150px,250px));gap:7px 22px;text-align:left;
+    background:rgba(8,6,34,.78);border:3px solid #ffd23e;box-shadow:6px 6px 0 rgba(0,0,0,.55);padding:14px 18px;font-size:clamp(11px,1.7vw,15px)}
+  .controls-card span{color:#bfe9ff}.controls-card b{color:#ffe66d}
+  h2.endtitle{font-size:clamp(34px,8vw,82px);font-style:italic;font-weight:900;color:#ffe66d;text-shadow:4px 4px 0 #7a2b00,0 0 26px rgba(255,170,0,.8)}
+  .stats{font-size:clamp(14px,2.4vw,22px);line-height:1.7;text-shadow:2px 2px 0 #000}
+  #muteBtn{position:absolute;top:10px;right:10px;z-index:8;width:44px;height:44px;font-size:20px;background:rgba(8,6,34,.72);
+    border:3px solid #ffd23e;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+  /* Controles táctiles: solo en pantallas táctiles / estrechas */
+  #touch{position:absolute;inset:auto 0 0 0;z-index:7;display:none;justify-content:space-between;align-items:flex-end;
+    padding:0 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
+  .tcluster{display:flex;gap:10px;pointer-events:auto}
+  .tbtn{width:62px;height:62px;border-radius:50%;font-size:13px;font-weight:900;background:rgba(10,10,48,.55);
+    border:3px solid rgba(255,210,62,.9);color:#fff;text-shadow:1px 1px 0 #000;touch-action:none;user-select:none}
+  .tbtn:active{background:rgba(255,122,0,.75)}
+  .tbtn.small{width:54px;height:54px;font-size:11px}
+  @media (pointer:coarse){#touch.playing{display:flex}.controls-card{display:none}}
+  @media (max-width:640px){.story{display:none}.tbtn{width:56px;height:56px}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="game" width="960" height="540" aria-label="KAIRO: Esferas del Cielo"></canvas>
+  <button id="muteBtn" title="Silencio" aria-label="Activar o silenciar sonido">🔊</button>
+
+  <!-- Menú principal -->
+  <section id="menu" class="overlay">
+    <div class="kicker">UN GUERRERO · SIETE ESFERAS · UN CIELO</div>
+    <h1 class="logo">KAIRO</h1>
+    <div class="subtitle">ESFERAS DEL CIELO</div>
+    <p class="story">El tirano <b>Vexar</b> robó las <b>7 Esferas del Cielo</b> para pedir un deseo prohibido.
+      Tú eres <b>Kairo</b>: cruza la Montaña del Amanecer, recupera la primera esfera y despierta tu aura dorada.</p>
+    <div class="btnrow">
+      <button id="playBtn" class="bigbtn">▶ Jugar</button>
+      <button id="installBtn" class="ghostbtn hidden">⬇ Instalar</button>
+    </div>
+    <div class="controls-card">
+      <div><b>← → / A D</b> <span>correr</span></div><div><b>Espacio</b> <span>saltar ×2</span></div>
+      <div><b>J</b> <span>golpe</span></div><div><b>K</b> <span>disparo Ki</span></div>
+      <div><b>Mantén L</b> <span>cargar Ki / transformarse</span></div><div><b>P</b> <span>pausa</span></div>
+    </div>
+  </section>
+
+  <!-- Fin de partida -->
+  <section id="endScreen" class="overlay hidden">
+    <h2 id="endTitle" class="endtitle">¡VICTORIA!</h2>
+    <p id="endText" class="story"></p>
+    <div id="endStats" class="stats"></div>
+    <div class="btnrow"><button id="againBtn" class="bigbtn">↻ Jugar otra vez</button>
+    <button id="menuBtn" class="ghostbtn">Menú</button></div>
+  </section>
+
+  <!-- Controles táctiles -->
+  <div id="touch">
+    <div class="tcluster">
+      <button class="tbtn" data-key="left" aria-label="Izquierda">◀</button>
+      <button class="tbtn" data-key="right" aria-label="Derecha">▶</button>
+    </div>
+    <div class="tcluster">
+      <button class="tbtn small" data-key="charge" aria-label="Cargar Ki">AURA</button>
+      <button class="tbtn small" data-key="ki" aria-label="Disparo Ki">KI</button>
+      <button class="tbtn small" data-key="attack" aria-label="Golpe">PUÑO</button>
+      <button class="tbtn" data-key="jump" aria-label="Saltar">▲</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+"use strict";
+/* ============================================================
+   KAIRO: ESFERAS DEL CIELO — MVP jugable en un solo archivo
+   Plataformero pixel art original dibujado por código (canvas).
+   Para ampliar: añade niveles en NIVELES y reutiliza el motor.
+   ============================================================ */
+const cv=document.getElementById("game"),ctx=cv.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+const W=960,H=540,TILE=32,GRAV=0.62;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- Sonido: WebAudio generado por código ---------- */
+let audioCtx=null,muted=false;
+function beep(f0,f1,dur,type,vol){
+  if(muted)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;
+    o.type=type||"square";o.frequency.setValueAtTime(f0,t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+    g.gain.setValueAtTime(vol||0.06,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+dur);
+  }catch(e){/* sin audio, el juego sigue */}
+}
+const SFX={
+  jump:()=>beep(280,720,.16,"square",.05), djump:()=>beep(420,980,.18,"square",.05),
+  ki:()=>beep(1150,240,.22,"sawtooth",.055), hit:()=>beep(190,60,.14,"square",.08),
+  coin:()=>{beep(950,950,.07,"square",.045);setTimeout(()=>beep(1420,1420,.12,"square",.045),65);},
+  hurt:()=>beep(320,90,.25,"sawtooth",.07), boom:()=>beep(150,35,.35,"sawtooth",.09),
+  sphere:()=>[660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,f,.16,"triangle",.07),i*95)),
+  transform:()=>beep(140,1250,.65,"sawtooth",.07), win:()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,f,.22,"triangle",.07),i*130)),
+  lose:()=>[392,330,262,196].forEach((f,i)=>setTimeout(()=>beep(f,f,.25,"triangle",.07),i*160))
+};
+document.getElementById("muteBtn").addEventListener("click",e=>{
+  muted=!muted;e.currentTarget.textContent=muted?"🔇":"🔊";
+});
+
+/* ---------- Nivel: Montaña del Amanecer ----------
+   Sólidos como rectángulos; tipo: suelo | plataforma | bloque (rompible) */
+function buildLevel(){
+  const solids=[],coins=[],enemies=[],spikes=[];
+  const ground=(x,w)=>solids.push({x:x*TILE,y:15*TILE,w:w*TILE,h:3*TILE,type:"suelo"});
+  const plat=(x,y,w)=>solids.push({x:x*TILE,y:y*TILE,w:w*TILE,h:18,type:"plataforma"});
+  const block=(x,y)=>solids.push({x:x*TILE,y:y*TILE,w:TILE,h:TILE,type:"bloque",hp:1});
+  const coinRow=(x,y,n)=>{for(let i=0;i<n;i++)coins.push({x:(x+i)*TILE+8,y:y*TILE+8,w:16,h:16,taken:false,ph:i*.6});};
+  const patrol=(x,y)=>enemies.push({kind:"robot",x:x*TILE,y:y*TILE,w:30,h:38,vx:1.1,vy:0,hp:2,dir:1,minX:(x-3)*TILE,maxX:(x+3)*TILE,dead:false,ph:rnd(0,6)});
+  const flyer=(x,y)=>enemies.push({kind:"murcielago",x:x*TILE,y:y*TILE,w:34,h:24,vx:1.3,vy:0,hp:1,dir:1,minX:(x-4)*TILE,maxX:(x+4)*TILE,baseY:y*TILE,dead:false,ph:rnd(0,6)});
+
+  ground(0,16); ground(18,12); ground(33,14); ground(50,12); ground(65,16); ground(84,18); ground(105,22);
+  plat(16,12,3); plat(21,11,4); plat(27,9,4); plat(31,12,3);
+  plat(38,11,4); plat(44,9,4); plat(48,12,3); plat(55,11,4); plat(60,9,4);
+  plat(68,11,5); plat(75,9,4); plat(81,12,3); plat(88,11,4); plat(94,9,5); plat(101,12,3); plat(110,11,5);
+  // Bloques rompibles (se rompen de un golpe o con Ki)
+  [23,24,25].forEach(x=>block(x,12)); [45,46].forEach(x=>block(x,12));
+  [70,71,72].forEach(x=>block(x,12)); [96,97].forEach(x=>block(x,12));
+  block(58,12); block(90,12);
+  // Pinchos en algunos huecos/suelos
+  [[40,14],[41,14],[72,14],[73,14],[98,14]].forEach(([x,y])=>spikes.push({x:x*TILE,y:y*TILE+18,w:TILE,h:14}));
+  coinRow(5,13,4); coinRow(21,9,4); coinRow(27,7,4); coinRow(36,13,4); coinRow(44,7,4);
+  coinRow(55,9,4); coinRow(60,7,4); coinRow(68,9,5); coinRow(75,7,4); coinRow(88,9,4);
+  coinRow(94,7,5); coinRow(108,13,5); coinRow(110,9,5);
+  patrol(12,13); patrol(25,13); patrol(42,13); patrol(57,13); patrol(78,13); patrol(92,13); patrol(114,13);
+  flyer(29,6); flyer(52,6); flyer(82,6); flyer(100,6);
+  return {solids,coins,enemies,spikes,width:127*TILE,
+    sphere:{x:96*TILE,y:6*TILE,w:30,h:30,taken:false},
+    goal:{x:121*TILE,y:9*TILE,w:54,h:6*TILE}};
+}
+
+/* ---------- Estado del juego ---------- */
+let state="menu",level=null,camera={x:0},frame=0,shake=0,paused=false;
+let particles=[],projectiles=[],floaters=[];
+const player={};
+function resetGame(){
+  level=buildLevel();particles=[];projectiles=[];floaters=[];camera.x=0;frame=0;paused=false;
+  Object.assign(player,{x:2*TILE,y:12*TILE,w:28,h:46,vx:0,vy:0,face:1,onGround:false,jumps:0,
+    hp:5,maxHp:5,ki:55,score:0,coins:0,spheres:0,time:180,invuln:0,attackT:0,attackCd:0,
+    kiCd:0,chargeT:0,transformT:0,animT:0,dead:false});
+}
+resetGame();
+
+/* ---------- Entrada: teclado + táctil ---------- */
+const keys={left:false,right:false,jump:false,attack:false,ki:false,charge:false};
+const pressed={}; // pulsación nueva en este frame
+function setKey(name,down){ if(down&&!keys[name])pressed[name]=true; keys[name]=down; }
+const KEYMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",
+  Space:"jump",ArrowUp:"jump",KeyW:"jump",KeyJ:"attack",KeyK:"ki",KeyL:"charge"};
+addEventListener("keydown",e=>{
+  if(KEYMAP[e.code]){setKey(KEYMAP[e.code],true);e.preventDefault();}
+  if(e.code==="KeyP"&&state==="playing")paused=!paused;
+  if(e.code==="Enter"&&state!=="playing")startGame();
+});
+addEventListener("keyup",e=>{if(KEYMAP[e.code])setKey(KEYMAP[e.code],false);});
+document.querySelectorAll(".tbtn").forEach(btn=>{
+  const k=btn.dataset.key;
+  const on=e=>{e.preventDefault();setKey(k,true);};
+  const off=e=>{e.preventDefault();setKey(k,false);};
+  btn.addEventListener("pointerdown",on);btn.addEventListener("pointerup",off);
+  btn.addEventListener("pointercancel",off);btn.addEventListener("pointerleave",off);
+});
+
+/* ---------- Partículas y textos flotantes ---------- */
+function burst(x,y,n,colors,speed,life,grav,size){
+  for(let i=0;i<n;i++){const a=rnd(0,Math.PI*2),s=rnd(speed*.3,speed);
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:rnd(life*.5,life),max:life,
+      color:colors[i%colors.length],grav:grav||0,size:size||4});}
+}
+function floater(x,y,text,color){floaters.push({x,y,text,color:color||"#ffe66d",life:70});}
+
+/* ---------- Combate ---------- */
+function damageEnemy(en,dmg,kx){
+  en.hp-=dmg;en.x+=kx||0;burst(en.x+en.w/2,en.y+en.h/2,10,["#fff","#ffd23e","#ff7a00"],3.4,26,.12,4);SFX.hit();
+  if(en.hp<=0&&!en.dead){en.dead=true;player.score+=en.kind==="robot"?200:150;
+    burst(en.x+en.w/2,en.y+en.h/2,26,["#ff7a00","#ffd23e","#e63b00","#fff"],4.6,40,.14,5);
+    floater(en.x,en.y-8,"+"+(en.kind==="robot"?200:150));SFX.boom();shake=Math.max(shake,4);}
+}
+function hurtPlayer(fromX){
+  if(player.invuln>0||player.dead)return;
+  player.hp--;player.invuln=95;player.vy=-7.5;player.vx=(player.x<fromX?-4.5:4.5);
+  burst(player.x+14,player.y+20,14,["#ff4757","#fff"],3.6,30,.15,4);SFX.hurt();shake=Math.max(shake,6);
+  if(player.hp<=0)endGame(false,"Kairo cayó en la Montaña del Amanecer… pero un guerrero siempre se levanta.");
+}
+
+/* ---------- Actualización ---------- */
+function moveAndCollide(ent,isPlayer){
+  ent.x+=ent.vx;
+  for(const s of level.solids){ if(s.hp!==undefined&&s.hp<=0)continue;
+    if(overlap(ent,s)){ if(ent.vx>0)ent.x=s.x-ent.w; else if(ent.vx<0)ent.x=s.x+s.w;
+      if(isPlayer)ent.vx=0; else ent.dir*=-1; } }
+  ent.y+=ent.vy; if(isPlayer)ent.onGround=false;
+  for(const s of level.solids){ if(s.hp!==undefined&&s.hp<=0)continue;
+    if(overlap(ent,s)){
+      if(ent.vy>0){ent.y=s.y-ent.h;ent.vy=0;if(isPlayer){ent.onGround=true;ent.jumps=0;}}
+      else if(ent.vy<0){ent.y=s.y+s.h;ent.vy=0;
+        if(isPlayer&&s.type==="bloque")breakBlock(s);} } }
+}
+function breakBlock(s){
+  if(s.hp<=0)return; s.hp=0;player.score+=50;
+  burst(s.x+16,s.y+16,18,["#c98a4b","#8a5a2b","#ffd23e"],3.8,36,.22,5);
+  floater(s.x,s.y-6,"+50");SFX.boom();
+  if(Math.random()<.45)level.coins.push({x:s.x+8,y:s.y-24,w:16,h:16,taken:false,ph:0});
+}
+function update(){
+  frame++;
+  // Partículas siempre vivas (también tras el menú, como ambiente)
+  particles=particles.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.grav;p.life--;return p.life>0;});
+  floaters=floaters.filter(f=>{f.y-=.7;f.life--;return f.life>0;});
+  if(state!=="playing"||paused)return;
+
+  player.time-=1/60;
+  if(player.time<=0){player.time=0;endGame(false,"Se acabó el tiempo. Vexar ganó esta ronda…");return;}
+  const transformed=player.transformT>0;
+  if(transformed){player.transformT--;player.ki=Math.max(0,player.ki-.045);
+    if(frame%3===0)particles.push({x:player.x+rnd(0,28),y:player.y+44,vx:rnd(-.5,.5),vy:rnd(-3.4,-1.8),
+      life:22,max:22,color:frame%2?"#ffd23e":"#ff9d00",grav:-.05,size:5});
+    if(player.transformT===0)floater(player.x-8,player.y-16,"Aura agotada","#bfe9ff");}
+  player.invuln=Math.max(0,player.invuln-1);
+  player.attackT=Math.max(0,player.attackT-1);player.attackCd=Math.max(0,player.attackCd-1);
+  player.kiCd=Math.max(0,player.kiCd-1);
+
+  // Movimiento horizontal
+  const speed=transformed?5.6:4.3,charging=keys.charge&&player.onGround;
+  if(!charging){
+    if(keys.left){player.vx=-speed;player.face=-1;}
+    else if(keys.right){player.vx=speed;player.face=1;}
+    else player.vx*=player.onGround?.65:.92;
+  }else player.vx*=.6;
+  if(Math.abs(player.vx)>.4&&player.onGround){player.animT+=Math.abs(player.vx)*.055;
+    if(frame%7===0)particles.push({x:player.x+14-player.face*10,y:player.y+44,vx:-player.face*rnd(.4,1.2),
+      vy:rnd(-.7,-.1),life:18,max:18,color:"rgba(255,240,210,.85)",grav:-.01,size:4});}
+  // Salto y doble salto
+  if(pressed.jump){
+    if(player.onGround){player.vy=-13.2;player.jumps=1;player.onGround=false;SFX.jump();
+      burst(player.x+14,player.y+46,7,["rgba(255,240,210,.9)"],1.8,16,0,4);}
+    else if(player.jumps<2){player.vy=-11.4;player.jumps=2;SFX.djump();
+      burst(player.x+14,player.y+46,12,["#57b8ff","#bfe9ff","#fff"],2.6,20,.05,4);}
+  }
+  if(!keys.jump&&player.vy<-5)player.vy=-5; // salto variable
+  player.vy=Math.min(15,player.vy+GRAV);
+  moveAndCollide(player,true);
+  player.x=clamp(player.x,0,level.width-player.w);
+  if(player.y>H+260){player.hp--;if(player.hp<=0){endGame(false,"Kairo cayó al vacío de la montaña.");return;}
+    player.x=Math.max(2*TILE,camera.x+80);player.y=8*TILE;player.vy=0;player.invuln=110;SFX.hurt();
+    floater(player.x,player.y-14,"¡Cuidado!","#ff8fa3");}
+
+  // Golpe cuerpo a cuerpo (J)
+  if(pressed.attack&&player.attackCd===0){
+    player.attackT=11;player.attackCd=19;beep(500,180,.09,"square",.035);
+    const fist={x:player.face>0?player.x+player.w-2:player.x-30,y:player.y+8,w:32,h:30};
+    for(const en of level.enemies)if(!en.dead&&overlap(fist,en))damageEnemy(en,transformed?2:1,player.face*14);
+    for(const s of level.solids)if(s.type==="bloque"&&s.hp>0&&overlap(fist,s))breakBlock(s);
+  }
+  // Disparo Ki (K)
+  if(pressed.ki&&player.kiCd===0){
+    if(player.ki>=12){player.ki-=12;player.kiCd=17;SFX.ki();
+      projectiles.push({x:player.x+14+player.face*18,y:player.y+16,w:16,h:16,vx:player.face*(transformed?10:8.4),life:75});
+    }else{floater(player.x-6,player.y-14,"¡Sin Ki! Mantén L","#57b8ff");beep(220,140,.12,"square",.04);}
+  }
+  // Carga de Ki y transformación (mantener L)
+  if(charging){
+    player.chargeT++;player.ki=clamp(player.ki+.85,0,100);
+    if(frame%2===0)particles.push({x:player.x+rnd(-8,36),y:player.y+48,vx:rnd(-.6,.6),vy:rnd(-4,-2),
+      life:20,max:20,color:player.ki>=50?"#ffd23e":"#57b8ff",grav:-.06,size:5});
+    if(frame%14===0)beep(180+player.ki*6,240+player.ki*6,.12,"sawtooth",.025);
+    if(player.chargeT>42&&player.ki>=50&&!transformed){
+      player.ki-=50;player.transformT=60*12;shake=9;SFX.transform();
+      burst(player.x+14,player.y+22,44,["#ffd23e","#ff9d00","#fff7ae"],5.4,44,-.03,6);
+      floater(player.x-26,player.y-22,"¡AURA DORADA!","#ffd23e");}
+  }else player.chargeT=0;
+  if(!transformed&&!charging)player.ki=clamp(player.ki+.035,0,100);
+
+  // Proyectiles
+  projectiles=projectiles.filter(pr=>{
+    pr.x+=pr.vx;pr.life--;
+    if(frame%2===0)particles.push({x:pr.x+8,y:pr.y+8,vx:-pr.vx*.12,vy:rnd(-.5,.5),life:14,max:14,color:"#57b8ff",grav:0,size:4});
+    for(const s of level.solids){if(s.hp!==undefined&&s.hp<=0)continue;
+      if(overlap(pr,s)){if(s.type==="bloque")breakBlock(s);
+        burst(pr.x+8,pr.y+8,10,["#57b8ff","#fff"],2.8,18,.05,4);return false;}}
+    for(const en of level.enemies)if(!en.dead&&overlap(pr,en)){
+      damageEnemy(en,transformed?3:2,Math.sign(pr.vx)*10);return false;}
+    return pr.life>0;
+  });
+
+  // Enemigos
+  for(const en of level.enemies){ if(en.dead)continue; en.ph+=.09;
+    if(en.kind==="robot"){en.vx=en.dir*1.05;en.vy=Math.min(12,en.vy+GRAV);moveAndCollide(en,false);
+      if(en.x<en.minX){en.x=en.minX;en.dir=1;} if(en.x>en.maxX){en.x=en.maxX;en.dir=-1;}}
+    else{en.x+=en.dir*1.25;en.y=en.baseY+Math.sin(en.ph)*16;
+      if(en.x<en.minX)en.dir=1; if(en.x>en.maxX)en.dir=-1;}
+    if(overlap(player,en)){
+      const stomp=player.vy>1.5&&player.y+player.h-en.y<24;
+      if(stomp){damageEnemy(en,transformed?2:1,0);player.vy=keys.jump?-13:-9.5;player.jumps=1;}
+      else hurtPlayer(en.x+en.w/2);
+    }
+  }
+  // Pinchos
+  for(const sp of level.spikes)if(overlap(player,sp))hurtPlayer(sp.x+16);
+  // Recogibles
+  for(const c of level.coins){if(c.taken)continue;c.ph+=.08;
+    if(overlap(player,c)){c.taken=true;player.coins++;player.score+=100;player.ki=clamp(player.ki+4,0,100);
+      burst(c.x+8,c.y+8,9,["#ffe66d","#fff"],2.2,20,-.02,4);SFX.coin();}}
+  const sp=level.sphere;
+  if(!sp.taken&&overlap(player,sp)){sp.taken=true;player.spheres++;player.score+=1000;player.hp=Math.min(player.maxHp,player.hp+1);
+    burst(sp.x+15,sp.y+15,36,["#ff9d00","#ffe66d","#fff"],4.2,46,-.02,5);
+    floater(sp.x-30,sp.y-18,"★ ESFERA DEL CIELO ★","#ffd23e");SFX.sphere();}
+  // Meta
+  if(overlap(player,level.goal)){
+    player.score+=Math.floor(player.time)*10+(player.spheres?500:0);
+    endGame(true,player.spheres?"¡Recuperaste la primera Esfera del Cielo! Quedan seis… y Vexar ya lo sabe."
+      :"Llegaste al portal, pero la Esfera del Cielo quedó atrás. ¡Vuelve a por ella, guerrero!");
+    return;
+  }
+  camera.x=clamp(player.x-W*.42,0,level.width-W);
+  shake=Math.max(0,shake-.6);
+  for(const k in pressed)delete pressed[k];
+}
+
+/* ---------- Dibujo pixel art por código ---------- */
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function drawBackground(camX){
+  const sky=ctx.createLinearGradient(0,0,0,H);
+  sky.addColorStop(0,"#2e6fe8");sky.addColorStop(.45,"#79c7ff");sky.addColorStop(.78,"#ffe3a3");sky.addColorStop(1,"#ffb36b");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  // Sol con halo
+  const sunX=790-camX*.03%60;ctx.globalAlpha=.35;ctx.fillStyle="#fff3b0";
+  ctx.beginPath();ctx.arc(sunX,104,74,0,7);ctx.fill();ctx.globalAlpha=1;
+  ctx.fillStyle="#fff7ae";ctx.beginPath();ctx.arc(sunX,104,46,0,7);ctx.fill();
+  // Nubes pixel
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  for(let i=0;i<9;i++){const cx=((i*263-camX*.12)%1150+1150)%1150-110,cy=44+(i%4)*38;
+    rect(cx,cy,92,18,"rgba(255,255,255,.92)");rect(cx+16,cy-14,52,16,"rgba(255,255,255,.92)");rect(cx+8,cy+16,66,10,"rgba(255,255,255,.75)");}
+  // Montañas lejanas (parallax)
+  ctx.fillStyle="#5b7fd6";ctx.beginPath();ctx.moveTo(0,430);
+  for(let x=0;x<=W;x+=80){const px=x,py=430-120-Math.abs(Math.sin((x+camX*.22)*.011))*150;ctx.lineTo(px,py);ctx.lineTo(px+40,430);}
+  ctx.lineTo(W,H);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  for(let x=0;x<=W;x+=160){const py=430-120-Math.abs(Math.sin((x+camX*.22)*.011))*150;rect(x-12,py,24,8,"rgba(255,255,255,.85)");}
+  // Templo silueta + colinas cercanas
+  const tx=620-(camX*.38%1400);
+  ctx.fillStyle="#31457e";rect(tx,318,120,112,"#31457e");rect(tx-22,300,164,22,"#22335f");
+  rect(tx+22,262,76,40,"#31457e");rect(tx+4,244,112,20,"#22335f");rect(tx+52,214,16,32,"#22335f");
+  rect(tx+48,352,24,78,"#16244a");rect(tx+18,336,16,16,"#ffe66d");rect(tx+86,336,16,16,"#ffe66d");
+  ctx.fillStyle="#2f9e5f";ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W;x+=60)ctx.lineTo(x,468-Math.abs(Math.sin((x+camX*.55)*.008))*66);
+  ctx.lineTo(W,H);ctx.fill();
+}
+function drawSolid(s,camX){
+  const x=s.x-camX;if(x+s.w<-40||x>W+40)return;
+  if(s.type==="bloque"){ if(s.hp<=0)return;
+    rect(x,s.y,32,32,"#b06a28");rect(x+3,s.y+3,26,26,"#d98a3a");rect(x+3,s.y+3,26,5,"#f2b15c");
+    ctx.strokeStyle="#6e3d12";ctx.lineWidth=3;ctx.strokeRect(x+2,s.y+2,28,28);
+    rect(x+13,s.y+9,6,14,"#ffe66d");rect(x+9,s.y+13,14,6,"#ffe66d");return;}
+  if(s.type==="plataforma"){
+    rect(x,s.y,s.w,18,"#7a4a21");rect(x,s.y,s.w,7,"#37b24d");rect(x,s.y+7,s.w,4,"#8a5a2b");
+    for(let i=8;i<s.w;i+=32)rect(x+i,s.y+11,5,5,"#5d3717");return;}
+  // Suelo: hierba + tierra con piedras deterministas
+  rect(x,s.y,s.w,s.h,"#8a5a2b");rect(x,s.y,s.w,14,"#37b24d");rect(x,s.y+12,s.w,6,"#2b8a3e");
+  for(let i=0;i<s.w;i+=26){const seed=Math.sin((s.x+i)*12.9898)*43758.5453,fr=seed-Math.floor(seed);
+    rect(x+i+fr*12,s.y+34+fr*44,9,6,fr>.5?"#75501f":"#a06a35");}
+  for(let i=6;i<s.w;i+=34)rect(x+i,s.y-5,4,7,"#51cf66");
+}
+function drawCoin(c,camX){
+  if(c.taken)return;const x=c.x-camX,y=c.y+Math.sin(c.ph)*3;if(x<-30||x>W+30)return;
+  const sq=Math.abs(Math.cos(c.ph))*.7+.3;
+  ctx.save();ctx.translate(x+8,y+8);ctx.scale(sq,1);
+  ctx.fillStyle="#ffd23e";ctx.beginPath();ctx.arc(0,0,9,0,7);ctx.fill();
+  ctx.fillStyle="#ff9d00";ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill();
+  rect(-2,-4,4,8,"#fff3b0");ctx.restore();
+}
+function drawSphere(sp,camX){
+  if(sp.taken)return;const x=sp.x-camX,y=sp.y+Math.sin(frame*.06)*5;
+  ctx.globalAlpha=.35+.18*Math.sin(frame*.1);ctx.fillStyle="#ffb03a";
+  ctx.beginPath();ctx.arc(x+15,y+15,30,0,7);ctx.fill();ctx.globalAlpha=1;
+  const g=ctx.createRadialGradient(x+9,y+8,3,x+15,y+15,17);
+  g.addColorStop(0,"#ffe9a8");g.addColorStop(.55,"#ff9d00");g.addColorStop(1,"#e63b00");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x+15,y+15,15,0,7);ctx.fill();
+  rect(x+13,y+8,5,14,"#c92a00");rect(x+8,y+13,14,5,"#c92a00");rect(x+7,y+5,6,5,"rgba(255,255,255,.9)");
+}
+function drawGoal(g,camX){
+  const x=g.x-camX;if(x<-140||x>W+140)return;
+  // Portal del Cielo: pilares + arco + energía
+  rect(x,g.y+40,14,g.h-40,"#7a1e00");rect(x+g.w-14,g.y+40,14,g.h-40,"#7a1e00");
+  rect(x-14,g.y+18,g.w+28,18,"#c92a00");rect(x-6,g.y,g.w+12,16,"#e63b00");
+  rect(x-14,g.y+18,g.w+28,5,"#ffd23e");
+  ctx.globalAlpha=.4+.2*Math.sin(frame*.09);rect(x+16,g.y+42,g.w-32,g.h-42,"#57b8ff");ctx.globalAlpha=1;
+  for(let i=0;i<5;i++)rect(x+20+((i*17+frame*2)%26),g.y+60+((i*53+frame*3)%120),4,10,"#bfe9ff");
+  ctx.fillStyle="#fff";ctx.font="900 15px 'Courier New'";ctx.textAlign="center";
+  ctx.fillText("META",x+g.w/2,g.y-12);
+}
+function drawEnemy(en,camX){
+  if(en.dead)return;const x=en.x-camX,y=en.y;if(x<-60||x>W+60)return;
+  ctx.save();ctx.translate(x+en.w/2,y);ctx.scale(en.dir,1);
+  if(en.kind==="robot"){
+    const step=Math.sin(en.ph*2)>0?3:-3;
+    rect(-11,26+step,9,12,"#343a40");rect(3,26-step,9,12,"#343a40");
+    rect(-14,8,28,22,"#868e96");rect(-14,8,28,6,"#ced4da");rect(-6,16,12,9,"#e63b00");
+    rect(-12,-10,24,19,"#adb5bd");rect(-12,-10,24,5,"#dee2e6");
+    rect(2,-3,8,6,"#ff2222");rect(-9,-3,6,6,"#212529");rect(-2,-18,4,9,"#495057");rect(-4,-22,8,6,"#ffd23e");
+    rect(12,12,9,16,"#6c757d");rect(-21,12,8,16,"#6c757d");
+  }else{
+    const flap=Math.sin(en.ph*3)*9;
+    ctx.fillStyle="#5f3dc4";ctx.beginPath();ctx.moveTo(-6,10);ctx.lineTo(-30,2-flap);ctx.lineTo(-22,18);ctx.lineTo(-6,16);ctx.fill();
+    ctx.beginPath();ctx.moveTo(6,10);ctx.lineTo(30,2-flap);ctx.lineTo(22,18);ctx.lineTo(6,16);ctx.fill();
+    rect(-11,4,22,19,"#7048e8");rect(-8,0,6,8,"#5f3dc4");rect(3,0,6,8,"#5f3dc4");
+    rect(1,9,6,6,"#ffe66d");rect(-8,9,6,6,"#ffe66d");rect(-3,17,8,4,"#fff");
+    rect(-2,21,3,6,"#fff");rect(4,21,3,6,"#fff");
+  }
+  ctx.restore();
+  if(en.hp<2&&en.kind==="robot"){rect(x,y-12,en.w,5,"#000");rect(x+1,y-11,(en.w-2)*en.hp/2,3,"#ff4757");}
+}
+function drawKairo(camX){
+  const p=player;if(p.invuln>0&&Math.floor(frame/4)%2===0&&state==="playing")return;
+  const x=p.x-camX+14,y=p.y,transformed=p.transformT>0,charging=keys.charge&&p.onGround&&state==="playing";
+  // Aura dorada / de carga
+  if(transformed||charging){
+    const hgt=transformed?86:64+Math.sin(frame*.5)*8;
+    ctx.globalAlpha=.5;ctx.fillStyle=transformed?"#ffd23e":"#57b8ff";
+    ctx.beginPath();ctx.moveTo(x-26,y+48);
+    for(let i=0;i<=6;i++)ctx.lineTo(x-26+i*9,y+48-hgt+Math.abs(Math.sin(frame*.35+i*1.7))*26);
+    ctx.lineTo(x+26,y+48);ctx.fill();ctx.globalAlpha=1;
+  }
+  ctx.save();ctx.translate(x,y);ctx.scale(p.face,1);
+  const run=p.onGround&&Math.abs(p.vx)>.5,leg=run?Math.sin(p.animT*6)*7:0;
+  const air=!p.onGround, hair=transformed?"#ffd23e":"#14141f",hairHi=transformed?"#fff3b0":"#3b3b52";
+  // Piernas y botas
+  if(air){rect(-11,32,9,12,"#1c4ed8");rect(3,29,9,12,"#1c4ed8");rect(-13,42,12,6,"#123a7a");rect(3,39,12,6,"#123a7a");}
+  else{rect(-11+leg,32,9,12,"#1c4ed8");rect(3-leg,32,9,12,"#1c4ed8");
+    rect(-13+leg,42,13,6,"#123a7a");rect(2-leg,42,13,6,"#123a7a");}
+  // Torso: traje naranja, cinturón, emblema
+  rect(-12,15,24,19,"#ff7a00");rect(-12,15,24,6,"#ffa53a");rect(-4,15,8,19,"#e65c00");
+  rect(-12,29,24,6,"#1c4ed8");rect(-3,30,7,5,"#ffd23e");rect(-9,18,7,7,"#fff");rect(-7,20,3,3,"#e63b00");
+  // Brazos (golpe / carga / correr)
+  ctx.fillStyle="#f2b183";
+  if(p.attackT>0){rect(10,17,20,8,"#f2b183");rect(27,15,10,11,"#f7c59f");rect(8,15,9,10,"#ff7a00");}
+  else if(charging){rect(-19,22,10,8,"#f2b183");rect(10,22,10,8,"#f2b183");rect(-14,17,8,10,"#ff7a00");rect(7,17,8,10,"#ff7a00");}
+  else{const sw=run?-leg*.8:0;rect(9,17+sw*.4,8,15,"#f2b183");rect(-17,17-sw*.4,8,15,"#f2b183");
+    rect(8,15,10,9,"#ff7a00");rect(-18,15,10,9,"#ff7a00");}
+  // Cabeza anime
+  rect(-10,-4,21,20,"#f7c59f");rect(-10,11,21,5,"#eda873");
+  rect(3,4,5,7,"#14141f");rect(4,4,2,3,"#fff");           // ojo
+  rect(2,1,8,3,"#14141f");                                  // ceja decidida
+  rect(5,12,6,2,"#b3543f");                                 // boca
+  // Pelo puntiagudo (dorado al transformarse)
+  ctx.fillStyle=hair;ctx.beginPath();
+  const lift=transformed?-7:0;
+  ctx.moveTo(-12,2);ctx.lineTo(-17,-12+lift);ctx.lineTo(-7,-8);ctx.lineTo(-9,-24+lift);
+  ctx.lineTo(-1,-12);ctx.lineTo(3,-28+lift);ctx.lineTo(7,-13);ctx.lineTo(16,-22+lift);
+  ctx.lineTo(13,-8);ctx.lineTo(20,-11+lift);ctx.lineTo(13,3);ctx.lineTo(6,-3);ctx.lineTo(-2,1);ctx.lineTo(-8,-3);
+  ctx.closePath();ctx.fill();
+  rect(-6,-14+lift,4,9,hairHi);rect(5,-17+lift,4,10,hairHi);
+  ctx.restore();
+}
+function drawHUD(){
+  if(state==="menu")return;
+  const p=player;
+  // Retrato pixel
+  rect(14,12,58,58,"rgba(8,6,34,.82)");ctx.strokeStyle="#ffd23e";ctx.lineWidth=3;ctx.strokeRect(14,12,58,58);
+  ctx.save();ctx.translate(43,34);ctx.scale(1.15,1.15);
+  rect(-10,-4,21,20,"#f7c59f");rect(3,4,5,7,"#14141f");rect(4,4,2,3,"#fff");rect(2,1,8,3,"#14141f");
+  ctx.fillStyle=p.transformT>0?"#ffd23e":"#14141f";ctx.beginPath();
+  ctx.moveTo(-12,2);ctx.lineTo(-16,-13);ctx.lineTo(-7,-8);ctx.lineTo(-8,-23);ctx.lineTo(-1,-12);
+  ctx.lineTo(3,-27);ctx.lineTo(7,-13);ctx.lineTo(16,-21);ctx.lineTo(12,3);ctx.lineTo(4,-3);ctx.lineTo(-6,-2);
+  ctx.closePath();ctx.fill();ctx.restore();
+  ctx.fillStyle="#fff";ctx.font="900 14px 'Courier New'";ctx.textAlign="left";
+  ctx.fillText("KAIRO",82,30);
+  // Vida (corazones)
+  for(let i=0;i<p.maxHp;i++){const x=82+i*24,y=40;
+    ctx.fillStyle=i<p.hp?"#ff4757":"rgba(255,255,255,.25)";
+    ctx.beginPath();ctx.moveTo(x,y+4);ctx.lineTo(x+6,y-3);ctx.lineTo(x+12,y+4);ctx.lineTo(x+6,y+13);ctx.closePath();ctx.fill();}
+  // Barra de Ki
+  rect(82,60,190,15,"rgba(8,6,34,.85)");ctx.strokeStyle="#57b8ff";ctx.lineWidth=2;ctx.strokeRect(82,60,190,15);
+  const kg=ctx.createLinearGradient(82,0,272,0);kg.addColorStop(0,"#1c7ed6");kg.addColorStop(1,p.transformT>0?"#ffd23e":"#74e0ff");
+  ctx.fillStyle=kg;ctx.fillRect(84,62,186*p.ki/100,11);
+  ctx.fillStyle="#fff";ctx.font="900 11px 'Courier New'";ctx.fillText("KI "+Math.floor(p.ki),88,72);
+  if(p.transformT>0){ctx.fillStyle="#ffd23e";ctx.fillText("AURA "+Math.ceil(p.transformT/60)+"s",196,72);}
+  // Marcadores derecha
+  ctx.textAlign="right";ctx.font="900 19px 'Courier New'";ctx.fillStyle="#fff";
+  ctx.shadowColor="#000";ctx.shadowOffsetX=2;ctx.shadowOffsetY=2;
+  ctx.fillText("PUNTOS "+String(p.score).padStart(6,"0"),W-64,34);
+  ctx.fillStyle="#ffe66d";ctx.fillText("● "+p.coins+"   ★ "+p.spheres+"/1",W-64,60);
+  ctx.fillStyle=p.time<30?"#ff8fa3":"#fff";
+  ctx.fillText("⏱ "+Math.floor(p.time/60)+":"+String(Math.floor(p.time%60)).padStart(2,"0"),W-64,86);
+  ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+  if(paused){ctx.fillStyle="rgba(5,2,20,.55)";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="#ffe66d";ctx.font="900 52px 'Courier New'";ctx.textAlign="center";
+    ctx.fillText("PAUSA",W/2,H/2);ctx.font="700 17px 'Courier New'";ctx.fillStyle="#fff";
+    ctx.fillText("Pulsa P para seguir",W/2,H/2+38);}
+}
+function draw(){
+  const camX=state==="menu"?Math.max(0,Math.sin(frame*.004)*260+80):camera.x;
+  ctx.save();
+  if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+  drawBackground(camX);
+  for(const s of level.solids)drawSolid(s,camX);
+  for(const sp of level.spikes){const x=sp.x-camX;ctx.fillStyle="#ced4da";
+    for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x+i*8,sp.y+14);ctx.lineTo(x+i*8+4,sp.y-4);ctx.lineTo(x+i*8+8,sp.y+14);ctx.fill();}}
+  for(const c of level.coins)drawCoin(c,camX);
+  drawSphere(level.sphere,camX);drawGoal(level.goal,camX);
+  for(const en of level.enemies)drawEnemy(en,camX);
+  for(const pr of projectiles){const x=pr.x-camX;
+    ctx.globalAlpha=.4;ctx.fillStyle="#57b8ff";ctx.beginPath();ctx.arc(x+8,pr.y+8,15,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle="#bfe9ff";ctx.beginPath();ctx.arc(x+8,pr.y+8,9,0,7);ctx.fill();
+    ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x+8,pr.y+8,4.5,0,7);ctx.fill();}
+  drawKairo(camX);
+  for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);
+    rect(p.x-camX,p.y,p.size,p.size,p.color);}
+  ctx.globalAlpha=1;
+  ctx.font="900 16px 'Courier New'";ctx.textAlign="center";
+  for(const f of floaters){ctx.globalAlpha=clamp(f.life/50,0,1);
+    ctx.fillStyle="#000";ctx.fillText(f.text,f.x-camX+2,f.y+2);
+    ctx.fillStyle=f.color;ctx.fillText(f.text,f.x-camX,f.y);}
+  ctx.globalAlpha=1;ctx.restore();
+  drawHUD();
+}
+function loop(){update();draw();requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+
+/* ---------- Flujo de pantallas ---------- */
+const menuEl=document.getElementById("menu"),endEl=document.getElementById("endScreen"),
+      touchEl=document.getElementById("touch");
+function startGame(){
+  resetGame();state="playing";
+  menuEl.classList.add("hidden");endEl.classList.add("hidden");touchEl.classList.add("playing");
+  beep(523,784,.18,"triangle",.06);
+}
+function endGame(won,text){
+  if(state!=="playing")return;state=won?"won":"lost";touchEl.classList.remove("playing");
+  document.getElementById("endTitle").textContent=won?"★ ¡VICTORIA! ★":"DERROTA";
+  document.getElementById("endText").textContent=text;
+  document.getElementById("endStats").innerHTML=
+    "Puntos: <b>"+player.score+"</b> · Energía: <b>"+player.coins+"</b> · Esferas: <b>"+player.spheres+"/1</b>"+
+    "<br>Tiempo restante: <b>"+Math.max(0,Math.ceil(player.time))+"s</b>";
+  endEl.classList.remove("hidden");
+  if(won){SFX.win();burst(player.x+14,player.y,50,["#ffd23e","#57b8ff","#ff7a00","#fff"],5,60,.08,5);}
+  else SFX.lose();
+}
+document.getElementById("playBtn").addEventListener("click",startGame);
+document.getElementById("againBtn").addEventListener("click",startGame);
+document.getElementById("menuBtn").addEventListener("click",()=>{
+  resetGame();state="menu";endEl.classList.add("hidden");menuEl.classList.remove("hidden");});
+
+/* ---------- PWA: instalación en Android + offline ---------- */
+let installPrompt=null;
+const installBtn=document.getElementById("installBtn");
+addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();installPrompt=e;installBtn.classList.remove("hidden");
+});
+installBtn.addEventListener("click",async()=>{
+  if(!installPrompt)return;
+  installPrompt.prompt();
+  try{await installPrompt.userChoice;}catch(e){}
+  installPrompt=null;installBtn.classList.add("hidden");
+});
+addEventListener("appinstalled",()=>installBtn.classList.add("hidden"));
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+  addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
